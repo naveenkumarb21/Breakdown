@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BREAKDOWN - Roadside Assistance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-bg: #000000;
+            --accent-color: #D32F2F;
+            --accent-hover: #F44336;
+            --text-color: #FFFFFF;
+            --box-bg: #D32F2F;
+            --box-dark: #B71C1C;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Page Container */
+        .page-container {
+            min-height: 100vh;
+            position: relative;
+            display: none;
+        }
+
+        .active-page {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Header Styles - UPDATED WITH BACK BUTTON */
+        .header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px 0;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 3rem; /* INCREASED FONT SIZE */
+            font-weight: 900;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(211, 47, 47, 0.7);
+        }
+
+        .nav-options {
+            display: flex;
+            gap: 10px;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* NEW BACK BUTTON STYLES */
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--box-bg);
+            border: none;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-button:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-btn {
+            background: var(--box-bg);
+            border: none;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Page Content */
+        .page-title {
+            text-align: center;
+            font-size: 2rem;
+            margin: 30px 0;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Login/Signup Page - FULL SCREEN */
+        #page1 {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border: none;
+            margin-top: 20px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background-color: var(--box-dark);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+        }
+
+        .active-tab {
+            color: var(--text-color);
+            background-color: var(--box-bg);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .active-form {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            outline: none;
+            background-color: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Button Styles */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: #000;
+            color: var(--text-color);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:hover {
+            background-color: #111;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Selection Page Styles */
+        .selection-container {
+            width: 100%;
+            max-width: 1100px; /* INCREASED for larger boxes */
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* VEHICLE PAGE - 2x2 Grid */
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .option-card {
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .option-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background-color: var(--accent-hover);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .option-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+
+        .option-title {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .option-desc {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            line-height: 1.4;
+            padding: 0 10px;
+        }
+
+        /* SERVICE PAGE - 3 options - INCREASED SIZE */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px; /* Increased gap */
+            margin-top: 40px; /* Increased margin */
+        }
+
+        /* LARGER SERVICE BOXES */
+        .service-option-card {
+            background-color: var(--box-bg);
+            border-radius: 20px; /* Larger radius */
+            padding: 35px 20px; /* Increased padding */
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            min-height: 280px; /* Increased height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .service-option-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            background-color: var(--accent-hover);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .service-option-icon {
+            font-size: 4.5rem; /* Larger icon */
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .service-option-title {
+            font-size: 1.8rem; /* Larger title */
+            margin-bottom: 15px;
+            color: var(--text-color);
+            font-weight: 900; /* Bolder */
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .service-option-desc {
+            font-size: 1.1rem; /* Larger description */
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            line-height: 1.5;
+            padding: 0 15px;
+        }
+
+        /* Location Page */
+        .location-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .location-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .location-option {
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .location-option:hover {
+            transform: translateY(-10px);
+            background-color: var(--accent-hover);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .manual-location {
+            margin-top: 30px;
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            padding: 25px;
+            display: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .manual-location.active {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown {
+            width: 100%;
+            padding: 14px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        /* Book Now Animation */
+        .book-now-container {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 30px;
+        }
+
+        .book-btn {
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, var(--accent-color), #FF5722);
+            border: none;
+            border-radius: 50px;
+            color: var(--text-color);
+            font-weight: 900;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 10px 25px rgba(211, 47, 47, 0.4);
+        }
+
+        .book-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(211, 47, 47, 0.6);
+        }
+
+        .book-btn:active {
+            transform: scale(0.98);
+        }
+
+        .book-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .book-btn:hover::after {
+            left: 100%;
+        }
+
+        /* UPDATED: Square Popup Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        /* SQUARE MODAL DESIGN */
+        .modal {
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            padding: 35px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            text-align: center;
+            border: none;
+            animation: popIn 0.5s ease;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-color);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-text {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .service-details {
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 1rem;
+        }
+
+        /* My Bookings Page */
+        .bookings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .booking-card {
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 6px solid #000;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .booking-id {
+            font-size: 1.1rem;
+            color: #000;
+            font-weight: 900;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .booking-status {
+            padding: 6px 15px;
+            background-color: #4CAF50;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        /* Profile Page */
+        #page5 .option-card {
+            min-height: auto;
+            padding: 30px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            color: #777777;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .service-grid {
+                gap: 25px;
+            }
+            
+            .service-option-card {
+                min-height: 260px;
+                padding: 30px 15px;
+            }
+            
+            .service-option-icon {
+                font-size: 4rem;
+            }
+            
+            .service-option-title {
+                font-size: 1.7rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem; /* Adjusted for mobile */
+            }
+            
+            .page-title {
+                font-size: 1.6rem;
+                margin: 20px 0;
+            }
+            
+            .vehicle-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            /* SERVICE GRID RESPONSIVE */
+            .service-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                margin-top: 30px;
+            }
+            
+            .service-option-card {
+                min-height: 240px;
+                padding: 25px 15px;
+            }
+            
+            .service-option-icon {
+                font-size: 3.5rem;
+            }
+            
+            .service-option-title {
+                font-size: 1.6rem;
+            }
+            
+            .service-option-desc {
+                font-size: 1rem;
+            }
+            
+            .location-options {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .nav-options {
+                position: static;
+                transform: none;
+                justify-content: center;
+                margin-top: 15px;
+                flex-wrap: wrap;
+            }
+            
+            .header {
+                flex-direction: column;
+                padding: 15px 0;
+            }
+            
+            .back-button {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-right: auto;
+                margin-left: 15px;
+                width: 45px;
+                height: 45px;
+            }
+            
+            .auth-container {
+                padding: 25px 15px;
+            }
+            
+            .auth-tab {
+                padding: 12px;
+                font-size: 1rem;
+            }
+            
+            .book-btn {
+                padding: 16px 35px;
+                font-size: 1.3rem;
+            }
+            
+            .option-card {
+                min-height: 180px;
+                padding: 20px 15px;
+            }
+            
+            .option-icon {
+                font-size: 2.8rem;
+            }
+            
+            .option-title {
+                font-size: 1.4rem;
+            }
+            
+            .modal {
+                padding: 25px;
+            }
+            
+            .modal-title {
+                font-size: 1.6rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2.2rem; /* Adjusted for mobile */
+            }
+            
+            .page-title {
+                font-size: 1.4rem;
+            }
+            
+            .auth-container {
+                padding: 20px 12px;
+            }
+            
+            .back-button {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            
+            .option-card {
+                min-height: 160px;
+                padding: 18px 12px;
+            }
+            
+            .service-option-card {
+                min-height: 220px;
+                padding: 20px 12px;
+            }
+            
+            .service-option-icon {
+                font-size: 3rem;
+            }
+            
+            .book-btn {
+                padding: 14px 30px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Signup Page -->
+    <div id="page1" class="page-container">
+        <div class="header">
+            <div class="logo">BREAKDOWN</div>
+        </div>
+        
+        <div class="auth-container">
+            <div class="auth-tabs">
+                <div class="auth-tab active-tab" onclick="switchAuthTab('login')">LOGIN</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')">SIGN UP</div>
+            </div>
+            
+            <form id="login-form" class="auth-form active-form">
+                <div class="form-group">
+                    <label class="form-label">USERNAME</label>
+                    <input type="text" class="form-input" id="login-username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PASSWORD</label>
+                    <input type="password" class="form-input" id="login-password" placeholder="Enter your password" required>
+                </div>
+                <button type="button" class="btn" onclick="login()">LOGIN</button>
+            </form>
+            
+            <form id="signup-form" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label">PHONE NUMBER</label>
+                    <input type="tel" class="form-input" id="signup-phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">USERNAME</label>
+                    <input type="text" class="form-input" id="signup-username" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PASSWORD</label>
+                    <input type="password" class="form-input" id="signup-password" placeholder="Create a strong password" required>
+                </div>
+                <button type="button" class="btn" onclick="signup()">CREATE ACCOUNT</button>
+            </form>
+        </div>
+        
+        <div class="footer">
+            <p> BREAKDOWN - Roadside Assistance Service</p>
+        </div>
+    </div>
+    
+    <!-- Vehicle Selection Page -->
+    <div id="page2" class="page-container">
+        <div class="header">
+            <!-- BACK BUTTON ADDED -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="logo">BREAKDOWN</div>
+            <div class="nav-options">
+                <button class="nav-btn" onclick="showPage('page5')"><i class="fas fa-user"></i> PROFILE</button>
+                <button class="nav-btn" onclick="showPage('page6')"><i class="fas fa-calendar-alt"></i> BOOKINGS</button>
+                <button class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> LOGOUT</button>
+            </div>
+        </div>
+        
+        <h1 class="page-title">SELECT YOUR VEHICLE</h1>
+        
+        <div class="selection-container">
+            <div class="vehicle-grid">
+                <div class="option-card" onclick="selectVehicle('BIKE')">
+                    <div class="option-icon">
+                        <i class="fas fa-motorcycle"></i>
+                    </div>
+                    <h3 class="option-title">BIKE</h3>
+                    <p class="option-desc"></p>
+                </div>
+                
+                <div class="option-card" onclick="selectVehicle('CAR')">
+                    <div class="option-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <h3 class="option-title">CAR</h3>
+                    <p class="option-desc"></p>
+                </div>
+                
+                <div class="option-card" onclick="selectVehicle('BUS')">
+                    <div class="option-icon">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <h3 class="option-title">BUS</h3>
+                    <p class="option-desc"></p>
+                </div>
+                
+                <div class="option-card" onclick="selectVehicle('TRUCK')">
+                    <div class="option-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3 class="option-title">TRUCK</h3>
+                    <p class="option-desc"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>SELECTED VEHICLE: <span id="selected-vehicle-text" style="color:#FFD700; font-weight:bold">NONE</span></p>
+        </div>
+    </div>
+    
+    <!-- Service Selection Page -->
+    <div id="page3" class="page-container">
+        <div class="header">
+            <!-- BACK BUTTON ADDED -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="logo">BREAKDOWN</div>
+            <div class="nav-options">
+                <button class="nav-btn" onclick="showPage('page5')"><i class="fas fa-user"></i> PROFILE</button>
+                <button class="nav-btn" onclick="showPage('page6')"><i class="fas fa-calendar-alt"></i> BOOKINGS</button>
+                <button class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> LOGOUT</button>
+            </div>
+        </div>
+        
+        <h1 class="page-title">SELECT SERVICE TYPE</h1>
+        
+        <div class="selection-container">
+            <div class="service-grid">
+                <div class="service-option-card" onclick="selectService('MECHANIC')">
+                    <div class="service-option-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="service-option-title">MECHANIC</h3>
+                    <p class="service-option-desc"></p>
+                </div>
+                
+                <div class="service-option-card" onclick="selectService('PUNCTURE')">
+                    <!-- UPDATED: Changed to tire icon -->
+                    <div class="service-option-icon">
+                        <i class="fas fa-tire"></i>
+                    </div>
+                    <h3 class="service-option-title">PUNCTURE SERVICE</h3>
+                    <p class="service-option-desc"></p>
+                </div>
+                
+                <div class="service-option-card" onclick="selectService('FUEL')">
+                    <div class="service-option-icon">
+                        <i class="fas fa-gas-pump"></i>
+                    </div>
+                    <h3 class="service-option-title">TOWING SERVICE</h3>
+                    <p class="service-option-desc"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>SERVICE: <span id="selected-service-text" style="color:#FFD700; font-weight:bold">NONE</span> | VEHICLE: <span id="vehicle-text" style="color:#FFD700; font-weight:bold">NONE</span></p>
+        </div>
+    </div>
+    
+    <!-- Location Selection Page -->
+    <div id="page4" class="page-container">
+        <div class="header">
+            <!-- BACK BUTTON ADDED -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="logo">BREAKDOWN</div>
+            <div class="nav-options">
+                <button class="nav-btn" onclick="showPage('page5')"><i class="fas fa-user"></i> PROFILE</button>
+                <button class="nav-btn" onclick="showPage('page6')"><i class="fas fa-calendar-alt"></i> BOOKINGS</button>
+                <button class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> LOGOUT</button>
+            </div>
+        </div>
+        
+        <h1 class="page-title">ENTER YOUR LOCATION</h1>
+        
+        <div class="location-container">
+            <div class="location-options">
+                <div class="location-option" onclick="useLiveLocation()">
+                    <div class="option-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3 class="option-title">USE LIVE LOCATION</h3>
+                    <p class="option-desc">Allow access to your device location for accurate positioning</p>
+                </div>
+                
+                <div class="location-option" onclick="showManualLocation()">
+                    <div class="option-icon">
+                        <i class="fas fa-keyboard"></i>
+                    </div>
+                    <h3 class="option-title">MANUAL LOCATION</h3>
+                    <p class="option-desc">Select from major highways and enter landmark details</p>
+                </div>
+            </div>
+            
+            <div id="manual-location" class="manual-location">
+                <h3 style="margin-bottom: 20px; text-align: center; color: #000; font-size: 1.4rem; font-weight: 900;">SELECT HIGHWAY & LANDMARK</h3>
+                
+                <select class="dropdown" id="highway-select">
+                    <option value="" disabled selected>SELECT A HIGHWAY</option>
+                    <option value="ECR">EAST COAST ROAD (ECR)</option>
+                    <option value="OMR">OLD MAHABALIPURAM ROAD (OMR)</option>
+                    <option value="GST">GRAND SOUTHERN TRUNK ROAD (GST ROAD)</option>
+                    <option value="ORR">OUTER RING ROAD</option>
+                    <option value="BLR">BANGALORE HIGHWAY</option>
+                </select>
+                
+                <input type="text" class="form-input" id="landmark" placeholder="ENTER NEARBY LANDMARK (E.G., NEAR ABC HOTEL, OPPOSITE MALL)">
+                
+                <div class="form-group">
+                    <label class="form-label">ADDITIONAL DETAILS</label>
+                    <textarea class="form-input" id="additional-details" rows="3" placeholder="ANY ADDITIONAL INFORMATION TO HELP LOCATE YOU..."></textarea>
+                </div>
+            </div>
+            
+            <div class="book-now-container">
+                <button class="book-btn" onclick="bookService()">
+                    <i class="fas fa-wrench"></i> BOOK NOW <i class="fas fa-bolt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>SERVICE: <span id="service-text" style="color:#FFD700; font-weight:bold">NONE</span> | VEHICLE: <span id="vehicle-text-2" style="color:#FFD700; font-weight:bold">NONE</span></p>
+        </div>
+    </div>
+    
+    <!-- Profile Page -->
+    <div id="page5" class="page-container">
+        <div class="header">
+            <!-- BACK BUTTON ADDED -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="logo">BREAKDOWN</div>
+            <div class="nav-options">
+                <button class="nav-btn" onclick="showPage('page2')"><i class="fas fa-home"></i> HOME</button>
+                <button class="nav-btn" onclick="showPage('page6')"><i class="fas fa-calendar-alt"></i> BOOKINGS</button>
+                <button class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> LOGOUT</button>
+            </div>
+        </div>
+        
+        <h1 class="page-title">USER PROFILE</h1>
+        
+        <div class="selection-container">
+            <div class="option-card" style="cursor: default; min-height: auto;">
+                <div class="option-icon">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h3 class="option-title" id="profile-username">JOHN DOE</h3>
+                <p class="option-desc" id="profile-phone">+1 234 567 8900</p>
+                <div style="margin-top: 25px; text-align: left; width: 100%;">
+                    <div class="detail-row">
+                        <span>MEMBER SINCE:</span>
+                        <span id="member-since" style="color:#FFD700; font-weight:bold">2023</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>TOTAL SERVICES BOOKED:</span>
+                        <span id="total-services" style="color:#FFD700; font-weight:bold">5</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>PREFERRED VEHICLE:</span>
+                        <span id="preferred-vehicle" style="color:#FFD700; font-weight:bold">CAR</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>BREAKDOWN - YOUR  ROADSIDE PARTNER</p>
+        </div>
+    </div>
+    
+    <!-- My Bookings Page -->
+    <div id="page6" class="page-container">
+        <div class="header">
+            <!-- BACK BUTTON ADDED -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="logo">BREAKDOWN</div>
+            <div class="nav-options">
+                <button class="nav-btn" onclick="showPage('page2')"><i class="fas fa-home"></i> HOME</button>
+                <button class="nav-btn" onclick="showPage('page5')"><i class="fas fa-user"></i> PROFILE</button>
+                <button class="nav-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> LOGOUT</button>
+            </div>
+        </div>
+        
+        <h1 class="page-title">MY BOOKINGS</h1>
+        
+        <div class="bookings-container">
+            <div id="bookings-list">
+                <!-- Bookings will be dynamically added here -->
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>NEED HELP? CALL OUR SUPPORT: 9876543210</p>
+        </div>
+    </div>
+    
+    <!-- UPDATED: Square Popup Modal -->
+    <div id="popup-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="modal-title">SERVICE BOOKED SUCCESSFULLY!</h2>
+            <div class="service-details">
+                <div class="detail-row">
+                    <span>SERVICE ID:</span>
+                    <span id="popup-service-id" style="color:#FFD700; font-weight:bold">BD-789456</span>
+                </div>
+                <div class="detail-row">
+                    <span>VEHICLE TYPE:</span>
+                    <span id="popup-vehicle" style="color:#FFD700; font-weight:bold">CAR</span>
+                </div>
+                <div class="detail-row">
+                    <span>SERVICE TYPE:</span>
+                    <span id="popup-service" style="color:#FFD700; font-weight:bold">MECHANIC</span>
+                </div>
+                <div class="detail-row">
+                    <span>LOCATION:</span>
+                    <span id="popup-location" style="color:#FFD700; font-weight:bold">ECR, NEAR ABC HOTEL</span>
+                </div>
+                <div class="detail-row">
+                    <span>SERVICE PERSON:</span>
+                    <span id="popup-person" style="color:#FFD700; font-weight:bold">RAJESH KUMAR</span>
+                </div>
+                <div class="detail-row">
+                    <span>CONTACT:</span>
+                    <span id="popup-contact" style="color:#FFD700; font-weight:bold">+91 98765 43210</span>
+                </div>
+                <div class="detail-row">
+                    <span>ESTIMATED ARRIVAL:</span>
+                    <span id="popup-eta" style="color:#FFD700; font-weight:bold">25-30 MINUTES</span>
+                </div>
+            </div>
+            <p class="modal-text">OUR SERVICE PERSON WILL CONTACT YOU SHORTLY. PLEASE KEEP YOUR PHONE ACCESSIBLE.</p>
+            <button class="btn" onclick="closePopup()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const appState = {
+            currentUser: null,
+            selectedVehicle: null,
+            selectedService: null,
+            selectedLocation: null,
+            bookings: [],
+            isLoggedIn: false,
+            pageHistory: [] // Track page navigation history
+        };
+
+        // Sample user data (in a real app, this would come from a backend)
+        const users = [
+            {phone: "9876543210", username: "demo", password: "demo123", memberSince: "2022"}
+        ];
+
+        // Service personnel database
+        const servicePersonnel = [
+            {id: 1, name: "KUMAR", service: "MECHANIC", vehicle: "CAR", contact: "+91 98765 43210", rating: 4.8},
+            {id: 2, name: "VIKRAM ", service: "PUNCTURE", vehicle: "BIKE", contact: "+91 87654 32109", rating: 4.6},
+            {id: 3, name: "AKASH", service: "MECHANIC", vehicle: "TRUCK", contact: "+91 76543 21098", rating: 4.7},
+            {id: 4, name: "SURESH ", service: "FUEL", vehicle: "CAR", contact: "+91 65432 10987", rating: 4.5},
+            {id: 5, name: "MOHAN", service: "PUNCTURE", vehicle: "BUS", contact: "+91 94321 09876", rating: 4.9}
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initially hide ALL pages
+            const pages = document.querySelectorAll('.page-container');
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Check if user is already logged in (from localStorage)
+            const savedUser = localStorage.getItem('breakdownUser');
+            if (savedUser) {
+                appState.currentUser = JSON.parse(savedUser);
+                appState.isLoggedIn = true;
+                updateProfilePage();
+                // If logged in, show vehicle selection page (home)
+                showPage('page2');
+            } else {
+                // Otherwise show login page
+                document.getElementById('page1').style.display = 'flex';
+            }
+            
+            // Load bookings from localStorage
+            const savedBookings = localStorage.getItem('breakdownBookings');
+            if (savedBookings) {
+                appState.bookings = JSON.parse(savedBookings);
+                updateBookingsPage();
+            }
+            
+            // Set up event listeners
+            document.getElementById('login-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+            
+            document.getElementById('signup-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') signup();
+            });
+        });
+
+        // NEW: Go back function for back button
+        function goBack() {
+            if (appState.pageHistory.length > 1) {
+                // Remove current page from history
+                appState.pageHistory.pop();
+                // Get previous page
+                const previousPage = appState.pageHistory[appState.pageHistory.length - 1];
+                // Show previous page
+                showPage(previousPage, false); // false means don't add to history
+            } else {
+                // Default to home page if no history
+                showPage('page2');
+            }
+        }
+
+        // Switch between login and signup tabs
+        function switchAuthTab(tab) {
+            const loginTab = document.querySelector('.auth-tab:nth-child(1)');
+            const signupTab = document.querySelector('.auth-tab:nth-child(2)');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('active-tab');
+                signupTab.classList.remove('active-tab');
+                loginForm.classList.add('active-form');
+                signupForm.classList.remove('active-form');
+            } else {
+                signupTab.classList.add('active-tab');
+                loginTab.classList.remove('active-tab');
+                signupForm.classList.add('active-form');
+                loginForm.classList.remove('active-form');
+            }
+        }
+
+        // Login function
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Simple validation
+            if (!username || !password) {
+                alert('PLEASE ENTER BOTH USERNAME AND PASSWORD');
+                return;
+            }
+            
+            // Check if user exists (in real app, this would be a server call)
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                // Successful login
+                appState.currentUser = {
+                    username: username.toUpperCase(),
+                    phone: user.phone,
+                    memberSince: user.memberSince || "2023"
+                };
+                appState.isLoggedIn = true;
+                
+                // Save to localStorage
+                localStorage.setItem('breakdownUser', JSON.stringify(appState.currentUser));
+                
+                // Update profile page
+                updateProfilePage();
+                
+                // Reset form
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                
+                // Reset page history
+                appState.pageHistory = ['page2'];
+                
+                // Show vehicle selection page (home)
+                showPage('page2');
+            } else {
+                alert('INVALID USERNAME OR PASSWORD. TRY "demo" / "demo123" FOR DEMO.');
+            }
+        }
+
+        // Signup function
+        function signup() {
+            const phone = document.getElementById('signup-phone').value;
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            
+            // Simple validation
+            if (!phone || !username || !password) {
+                alert('PLEASE FILL ALL FIELDS');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('PASSWORD MUST BE AT LEAST 6 CHARACTERS');
+                return;
+            }
+            
+            // Check if username already exists
+            const userExists = users.find(u => u.username === username);
+            if (userExists) {
+                alert('USERNAME ALREADY TAKEN. PLEASE CHOOSE ANOTHER.');
+                return;
+            }
+            
+            // In a real app, this would be saved to a database
+            // For demo, we'll add to our local array
+            users.push({
+                phone: phone,
+                username: username,
+                password: password,
+                memberSince: new Date().getFullYear().toString()
+            });
+            
+            // Auto-login after signup
+            appState.currentUser = {
+                username: username.toUpperCase(),
+                phone: phone,
+                memberSince: new Date().getFullYear().toString()
+            };
+            appState.isLoggedIn = true;
+            
+            // Save to localStorage
+            localStorage.setItem('breakdownUser', JSON.stringify(appState.currentUser));
+            
+            // Update profile page
+            updateProfilePage();
+            
+            // Reset form
+            document.getElementById('signup-phone').value = '';
+            document.getElementById('signup-username').value = '';
+            document.getElementById('signup-password').value = '';
+            
+            // Reset page history
+            appState.pageHistory = ['page2'];
+            
+            // Show vehicle selection page (home)
+            showPage('page2');
+            
+            alert('ACCOUNT CREATED SUCCESSFULLY! YOU ARE NOW LOGGED IN.');
+        }
+
+        // Logout function
+        function logout() {
+            appState.currentUser = null;
+            appState.isLoggedIn = false;
+            appState.selectedVehicle = null;
+            appState.selectedService = null;
+            appState.selectedLocation = null;
+            appState.pageHistory = [];
+            localStorage.removeItem('breakdownUser');
+            
+            // Reset login form
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-container');
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Show login page ONLY after logout
+            document.getElementById('page1').style.display = 'flex';
+        }
+
+        // Show a specific page with authentication check
+        function showPage(pageId, addToHistory = true) {
+            // Check if user is trying to access protected pages without login
+            if (pageId !== 'page1' && !appState.isLoggedIn) {
+                alert('PLEASE LOGIN FIRST');
+                // Show login page
+                const pages = document.querySelectorAll('.page-container');
+                pages.forEach(page => {
+                    page.style.display = 'none';
+                });
+                document.getElementById('page1').style.display = 'flex';
+                return;
+            }
+            
+            // Check if user is trying to access login page while already logged in
+            if (pageId === 'page1' && appState.isLoggedIn) {
+                alert('YOU ARE ALREADY LOGGED IN');
+                showPage('page2');
+                return;
+            }
+            
+            // Add to page history
+            if (addToHistory && (pageId !== 'page1' || appState.pageHistory.length === 0)) {
+                appState.pageHistory.push(pageId);
+            }
+            
+            // Hide all pages first
+            const pages = document.querySelectorAll('.page-container');
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Show the requested page
+            const targetPage = document.getElementById(pageId);
+            
+            // For page1, use flex display, for others use block
+            if (pageId === 'page1') {
+                targetPage.style.display = 'flex';
+            } else {
+                targetPage.style.display = 'block';
+            }
+            
+            // Update displayed information on pages
+            if (pageId === 'page2') {
+                document.getElementById('selected-vehicle-text').textContent = appState.selectedVehicle || 'NONE';
+            } else if (pageId === 'page3') {
+                document.getElementById('selected-service-text').textContent = appState.selectedService || 'NONE';
+                document.getElementById('vehicle-text').textContent = appState.selectedVehicle || 'NONE';
+            } else if (pageId === 'page4') {
+                document.getElementById('service-text').textContent = appState.selectedService || 'NONE';
+                document.getElementById('vehicle-text-2').textContent = appState.selectedVehicle || 'NONE';
+            } else if (pageId === 'page6') {
+                updateBookingsPage();
+            }
+        }
+
+        // Select vehicle type
+        function selectVehicle(vehicle) {
+            appState.selectedVehicle = vehicle;
+            document.getElementById('selected-vehicle-text').textContent = vehicle;
+            
+            // Show service selection page after a short delay
+            setTimeout(() => showPage('page3'), 300);
+        }
+
+        // Select service type
+        function selectService(service) {
+            appState.selectedService = service;
+            document.getElementById('selected-service-text').textContent = service;
+            
+            // Show location selection page after a short delay
+            setTimeout(() => showPage('page4'), 300);
+        }
+
+        // Use live location
+        function useLiveLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // In a real app, we would reverse geocode to get address
+                        // For demo, we'll simulate a location
+                        appState.selectedLocation = {
+                            type: 'live',
+                            lat: lat,
+                            lng: lng,
+                            display: `LIVE LOCATION (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+                        };
+                        
+                        // Show manual location section for additional details
+                        document.getElementById('manual-location').classList.add('active');
+                        
+                        alert('LOCATION CAPTURED SUCCESSFULLY! YOU CAN NOW ADD ADDITIONAL DETAILS IF NEEDED.');
+                    },
+                    function(error) {
+                        alert('UNABLE TO RETRIEVE YOUR LOCATION. PLEASE ENABLE LOCATION SERVICES OR USE MANUAL ENTRY.');
+                        showManualLocation();
+                    }
+                );
+            } else {
+                alert('GEOLOCATION IS NOT SUPPORTED BY YOUR BROWSER. PLEASE USE MANUAL ENTRY.');
+                showManualLocation();
+            }
+        }
+
+        // Show manual location input
+        function showManualLocation() {
+            document.getElementById('manual-location').classList.add('active');
+        }
+
+        // Book service
+        function bookService() {
+            // Validate selections
+            if (!appState.selectedVehicle || !appState.selectedService) {
+                alert('PLEASE GO BACK AND SELECT BOTH VEHICLE TYPE AND SERVICE TYPE.');
+                return;
+            }
+            
+            // Get location details
+            const highway = document.getElementById('highway-select').value;
+            const landmark = document.getElementById('landmark').value;
+            
+            if (!highway || !landmark) {
+                alert('PLEASE SELECT A HIGHWAY AND ENTER A LANDMARK.');
+                return;
+            }
+            
+            // Set location in app state
+            appState.selectedLocation = {
+                type: 'manual',
+                highway: highway,
+                landmark: landmark,
+                additionalDetails: document.getElementById('additional-details').value,
+                display: `${getHighwayName(highway).toUpperCase()}, ${landmark.toUpperCase()}`
+            };
+            
+            // Create booking
+            const bookingId = 'BD-' + Math.floor(100000 + Math.random() * 900000);
+            const servicePerson = findServicePerson();
+            
+            const booking = {
+                id: bookingId,
+                date: new Date().toLocaleString(),
+                vehicle: appState.selectedVehicle,
+                service: appState.selectedService,
+                location: appState.selectedLocation.display,
+                status: 'CONFIRMED',
+                servicePerson: servicePerson.name,
+                contact: servicePerson.contact,
+                eta: '25-30 MINUTES'
+            };
+            
+            // Add to bookings
+            appState.bookings.unshift(booking);
+            
+            // Save to localStorage
+            localStorage.setItem('breakdownBookings', JSON.stringify(appState.bookings));
+            
+            // Update popup with details
+            document.getElementById('popup-service-id').textContent = bookingId;
+            document.getElementById('popup-vehicle').textContent = appState.selectedVehicle;
+            document.getElementById('popup-service').textContent = appState.selectedService;
+            document.getElementById('popup-location').textContent = appState.selectedLocation.display;
+            document.getElementById('popup-person').textContent = servicePerson.name;
+            document.getElementById('popup-contact').textContent = servicePerson.contact;
+            document.getElementById('popup-eta').textContent = booking.eta;
+            
+            // Show popup
+            document.getElementById('popup-modal').style.display = 'flex';
+            
+            // Update profile stats
+            updateProfilePage();
+        }
+
+        // Find appropriate service person
+        function findServicePerson() {
+            // In a real app, this would be a complex matching algorithm
+            // For demo, we'll just pick a random person that matches service type
+            const filtered = servicePersonnel.filter(person => 
+                person.service === appState.selectedService
+            );
+            
+            if (filtered.length > 0) {
+                return filtered[Math.floor(Math.random() * filtered.length)];
+            }
+            
+            // Fallback to any available person
+            return servicePersonnel[Math.floor(Math.random() * servicePersonnel.length)];
+        }
+
+        // Close popup
+        function closePopup() {
+            document.getElementById('popup-modal').style.display = 'none';
+            
+            // Reset selections (except vehicle, as user might need same vehicle for another service)
+            appState.selectedService = null;
+            appState.selectedLocation = null;
+            
+            // Reset manual location form
+            document.getElementById('highway-select').value = '';
+            document.getElementById('landmark').value = '';
+            document.getElementById('additional-details').value = '';
+            document.getElementById('manual-location').classList.remove('active');
+            
+            // Go to bookings page
+            showPage('page6');
+        }
+
+        // Get highway full name
+        function getHighwayName(code) {
+            const highways = {
+                'ECR': 'EAST COAST ROAD (ECR)',
+                'OMR': 'OLD MAHABALIPURAM ROAD (OMR)',
+                'GST': 'GRAND SOUTHERN TRUNK ROAD (GST ROAD)',
+                'ORR': 'OUTER RING ROAD',
+                'BLR': 'BANGALORE HIGHWAY'
+            };
+            return highways[code] || code;
+        }
+
+        // Update profile page with user data
+        function updateProfilePage() {
+            if (!appState.currentUser) return;
+            
+            document.getElementById('profile-username').textContent = appState.currentUser.username;
+            document.getElementById('profile-phone').textContent = appState.currentUser.phone;
+            document.getElementById('member-since').textContent = appState.currentUser.memberSince;
+            document.getElementById('total-services').textContent = appState.bookings.length;
+            document.getElementById('preferred-vehicle').textContent = appState.selectedVehicle || 'NOT SET';
+        }
+
+        // Update bookings page
+        function updateBookingsPage() {
+            const bookingsList = document.getElementById('bookings-list');
+            
+            if (appState.bookings.length === 0) {
+                bookingsList.innerHTML = `
+                    <div class="option-card" style="cursor: default; text-align: center;">
+                        <div class="option-icon">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                        <h3 class="option-title">NO BOOKINGS YET</h3>
+                        <p class="option-desc">YOU HAVEN'T BOOKED ANY SERVICES YET. BOOK YOUR FIRST SERVICE NOW!</p>
+                        <button class="btn" style="width: auto; margin-top: 15px; padding: 12px 25px;" onclick="showPage('page2')">BOOK A SERVICE</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            appState.bookings.forEach(booking => {
+                let serviceIcon = 'fas fa-tools';
+                if (booking.service === 'PUNCTURE') serviceIcon = 'fas fa-tire';
+                if (booking.service === 'FUEL') serviceIcon = 'fas fa-gas-pump';
+                
+                html += `
+                    <div class="booking-card">
+                        <div class="booking-header">
+                            <div class="booking-id">${booking.id}</div>
+                            <div class="booking-status">${booking.status}</div>
+                        </div>
+                        <div class="detail-row">
+                            <span><i class="fas fa-calendar"></i> DATE:</span>
+                            <span>${booking.date}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span><i class="fas fa-car"></i> VEHICLE:</span>
+                            <span>${booking.vehicle}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span><i class="${serviceIcon}"></i> SERVICE:</span>
+                            <span>${booking.service}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span><i class="fas fa-map-marker-alt"></i> LOCATION:</span>
+                            <span>${booking.location}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span><i class="fas fa-user"></i> SERVICE PERSON:</span>
+                            <span>${booking.servicePerson} (${booking.contact})</span>
+                        </div>
+                        <div class="detail-row">
+                            <span><i class="fas fa-clock"></i> ETA:</span>
+                            <span>${booking.eta}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            bookingsList.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
